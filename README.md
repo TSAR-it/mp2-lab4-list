@@ -48,7 +48,7 @@ ctest --test-dir build -C Release --output-on-failure
 ## Пример запуска в Linux
 
 ```text
-$ ./build/samples/sample_list
+$ ./build/sample_list
 Введите два списка по одному в строке. Числа укажите по неубыванию через пробел.
 1 3 5 5
 2 4 5 8
