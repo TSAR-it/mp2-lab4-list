@@ -108,3 +108,44 @@ TEST(MergeSorted, merging_with_itself_does_nothing)
   list.Merge(list);
   EXPECT_EQ(1, list.GetSize());
 }
+
+TEST(MergeSorted, links_original_nodes_in_both_directions)
+{
+  TNode<int> a2{4}, a1{2, &a2};
+  TNode<int> b3{6}, b2{4, &b3}, b1{1, &b2};
+  a2.prev = &a1;
+  b2.prev = &b1;
+  b3.prev = &b2;
+  TNode<int>* expected[] = {&b1, &a1, &a2, &b2, &b3};
+
+  auto node = MergeSorted(&a1, &b1);
+  for (auto original : expected)
+  {
+    ASSERT_EQ(original, node);
+    node = node->next;
+  }
+  EXPECT_EQ(nullptr, node);
+
+  node = &b3;
+  for (int i = 4; i >= 0; --i)
+  {
+    ASSERT_EQ(expected[i], node);
+    node = node->prev;
+  }
+  EXPECT_EQ(nullptr, node);
+}
+
+TEST(MergeSorted, can_pop_back_across_both_original_lists)
+{
+  TList<int> first, second;
+  for (int i = 1; i <= 8; ++i)
+    (i % 2 ? second : first).PushBack(i);
+
+  first.Merge(second);
+  for (int i = 8; i >= 1; --i)
+  {
+    ASSERT_EQ(i, first.Back());
+    first.PopBack();
+  }
+  EXPECT_TRUE(first.IsEmpty());
+}

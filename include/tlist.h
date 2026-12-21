@@ -15,6 +15,8 @@ private:
   int count = 0;
 
   Node* NodeAt(int index) const;
+  void InsertBetween(Node* left, Node* right, const T& value);
+  void RemoveNode(Node* node);
   void Swap(TList& other) noexcept;
 
 public:

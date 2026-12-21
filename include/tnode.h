@@ -6,6 +6,7 @@ struct TNode
 {
   T value;
   TNode* next = nullptr;
+  TNode* prev = nullptr;
 };
 
 #endif

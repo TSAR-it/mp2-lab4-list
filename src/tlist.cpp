@@ -69,12 +69,19 @@ typename TList<T>::Node* TList<T>::NodeAt(int index) const
   if (index < 0 || index >= count)
     throw std::out_of_range("List index out of range");
 
-  if (index == count - 1)
-    return tail;
-
-  Node* node = head;
-  for (int i = 0; i < index; ++i)
-    node = node->next;
+  Node* node;
+  if (index < count / 2)
+  {
+    node = head;
+    for (int i = 0; i < index; ++i)
+      node = node->next;
+  }
+  else
+  {
+    node = tail;
+    for (int i = count - 1; i > index; --i)
+      node = node->prev;
+  }
   return node;
 }
 
@@ -116,83 +123,82 @@ int TList<T>::Find(const T& value) const
 }
 
 template<class T>
+void TList<T>::InsertBetween(Node* left, Node* right, const T& value)
+{
+  Node* node = new Node{value, right, left};
+  if (left)
+    left->next = node;
+  else
+    head = node;
+
+  if (right)
+    right->prev = node;
+  else
+    tail = node;
+  ++count;
+}
+
+template<class T>
 void TList<T>::PushFront(const T& value)
 {
-  head = new Node{value, head};
-  if (!tail)
-    tail = head;
-  ++count;
+  InsertBetween(nullptr, head, value);
 }
 
 template<class T>
 void TList<T>::PushBack(const T& value)
 {
-  Node* node = new Node{value, nullptr};
-  if (tail)
-    tail->next = node;
-  else
-    head = node;
-  tail = node;
-  ++count;
+  InsertBetween(tail, nullptr, value);
 }
 
 template<class T>
 void TList<T>::Insert(int index, const T& value)
 {
-  if (index < 0 || index > count)
-    throw std::out_of_range("Invalid insertion position");
-
-  if (index == 0)
-    PushFront(value);
-  else if (index == count)
-    PushBack(value);
-  else
+  if (index == count)
   {
-    Node* previous = NodeAt(index - 1);
-    previous->next = new Node{value, previous->next};
-    ++count;
+    PushBack(value);
+    return;
   }
+
+  Node* right = NodeAt(index);
+  InsertBetween(right->prev, right, value);
+}
+
+template<class T>
+void TList<T>::RemoveNode(Node* node)
+{
+  if (!node)
+    throw std::out_of_range("List is empty");
+
+  if (node->prev)
+    node->prev->next = node->next;
+  else
+    head = node->next;
+
+  if (node->next)
+    node->next->prev = node->prev;
+  else
+    tail = node->prev;
+
+  delete node;
+  --count;
 }
 
 template<class T>
 void TList<T>::PopFront()
 {
-  if (!head)
-    throw std::out_of_range("List is empty");
-
-  Node* old = head;
-  head = head->next;
-  if (!head)
-    tail = nullptr;
-  delete old;
-  --count;
+  RemoveNode(head);
 }
 
 template<class T>
 void TList<T>::PopBack()
 {
-  Erase(count - 1);
+  RemoveNode(tail);
 }
 
 template<class T>
 void TList<T>::Erase(int index)
 {
-  if (index < 0 || index >= count)
-    throw std::out_of_range("Invalid removal position");
-
-  if (index == 0)
-  {
-    PopFront();
-    return;
-  }
-
-  Node* previous = NodeAt(index - 1);
-  Node* old = previous->next;
-  previous->next = old->next;
-  if (old == tail)
-    tail = previous;
-  delete old;
-  --count;
+  RemoveNode(NodeAt(index));
 }
 
 template<class T>

@@ -6,37 +6,35 @@
 template<class T>
 TNode<T>* MergeSorted(TNode<T>* first, TNode<T>* second)
 {
-  if (!first)
-    return second;
-  if (!second)
-    return first;
+  TNode<T>* head = nullptr;
+  TNode<T>* tail = nullptr;
 
-  // Начинаем с меньшей головы. При равенстве берём узел первого списка.
-  if (second->value < first->value)
+  while (first || second)
   {
-    TNode<T>* head = second;
-    second = second->next;
-    head->next = first;
-    first = head;
-  }
-
-  TNode<T>* current = first;
-  while (current->next && second)
-  {
-    if (second->value < current->next->value)
+    // При равенстве сохраняем порядок и берём узел первого списка.
+    TNode<T>* node;
+    if (!first || (second && second->value < first->value))
     {
-      TNode<T>* node = second;
+      node = second;
       second = second->next;
-      node->next = current->next;
-      current->next = node;
     }
-    current = current->next;
+    else
+    {
+      node = first;
+      first = first->next;
+    }
+
+    node->prev = tail;
+    if (tail)
+      tail->next = node;
+    else
+      head = node;
+    tail = node;
   }
 
-  // Остаток второго списка уже упорядочен.
-  if (second)
-    current->next = second;
-  return first;
+  if (tail)
+    tail->next = nullptr;
+  return head;
 }
 
 #endif

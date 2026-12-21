@@ -208,3 +208,50 @@ TEST(TList, rejects_empty_back)
   TList<int> list;
   EXPECT_THROW(list.Back(), std::out_of_range);
 }
+
+TEST(TList, walks_backwards_after_insert_and_erase)
+{
+  TList<int> list;
+  list.PushBack(2);
+  list.PushFront(1);
+  list.PushBack(4);
+  list.Insert(2, 3);
+  list.Erase(1);
+
+  EXPECT_EQ(3, list[1]);
+  for (int expected : {4, 3, 1})
+  {
+    ASSERT_EQ(expected, list.Back());
+    list.PopBack();
+  }
+  EXPECT_TRUE(list.IsEmpty());
+}
+
+TEST(TList, popping_from_both_ends_leaves_reusable_list)
+{
+  TList<int> list;
+  list.PushFront(1);
+  list.PushBack(2);
+  list.PopFront();
+  list.PopBack();
+  list.PushBack(3);
+  list.PushFront(4);
+
+  EXPECT_EQ(4, list.Front());
+  EXPECT_EQ(3, list.Back());
+}
+
+TEST(TList, copied_list_has_independent_backward_links)
+{
+  TList<int> list;
+  for (int i = 0; i < 6; ++i)
+    list.PushBack(i);
+  TList<int> copy(list);
+  list.Clear();
+
+  for (int i = 5; i >= 0; --i)
+  {
+    ASSERT_EQ(i, copy.Back());
+    copy.PopBack();
+  }
+}
