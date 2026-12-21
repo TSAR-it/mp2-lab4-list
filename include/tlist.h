@@ -1,23 +1,20 @@
 #ifndef TLIST_H
 #define TLIST_H
 
+#include "tnode.h"
 #include <ostream>
 
 template<class T = int>
 class TList
 {
 private:
-  struct TNode
-  {
-    T value;
-    TNode* next;
-  };
+  using Node = TNode<T>;
 
-  TNode* head = nullptr;
-  TNode* tail = nullptr;
+  Node* head = nullptr;
+  Node* tail = nullptr;
   int count = 0;
 
-  TNode* NodeAt(int index) const;
+  Node* NodeAt(int index) const;
   void Swap(TList& other) noexcept;
 
 public:
@@ -40,6 +37,7 @@ public:
   void PopFront();
   void PopBack();
   void Erase(int index);
+  void Merge(TList& other);
   void Clear() noexcept;
 
   template<class U>

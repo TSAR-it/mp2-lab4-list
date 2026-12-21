@@ -2,13 +2,14 @@
 #define TLIST_CPP
 
 #include "tlist.h"
+#include "merge_sorted.h"
 #include <stdexcept>
 #include <utility>
 
 template<class T>
 TList<T>::TList(const TList& other) : TList()
 {
-  for (const TNode* node = other.head; node; node = node->next)
+  for (const Node* node = other.head; node; node = node->next)
     PushBack(node->value);
 }
 
@@ -42,7 +43,7 @@ void TList<T>::Clear() noexcept
 {
   while (head)
   {
-    TNode* old = head;
+    Node* old = head;
     head = head->next;
     delete old;
   }
@@ -63,7 +64,7 @@ int TList<T>::GetSize() const
 }
 
 template<class T>
-typename TList<T>::TNode* TList<T>::NodeAt(int index) const
+typename TList<T>::Node* TList<T>::NodeAt(int index) const
 {
   if (index < 0 || index >= count)
     throw std::out_of_range("List index out of range");
@@ -71,7 +72,7 @@ typename TList<T>::TNode* TList<T>::NodeAt(int index) const
   if (index == count - 1)
     return tail;
 
-  TNode* node = head;
+  Node* node = head;
   for (int i = 0; i < index; ++i)
     node = node->next;
   return node;
@@ -105,7 +106,7 @@ template<class T>
 int TList<T>::Find(const T& value) const
 {
   int index = 0;
-  for (const TNode* node = head; node; node = node->next)
+  for (const Node* node = head; node; node = node->next)
   {
     if (node->value == value)
       return index;
@@ -117,7 +118,7 @@ int TList<T>::Find(const T& value) const
 template<class T>
 void TList<T>::PushFront(const T& value)
 {
-  head = new TNode{value, head};
+  head = new Node{value, head};
   if (!tail)
     tail = head;
   ++count;
@@ -126,7 +127,7 @@ void TList<T>::PushFront(const T& value)
 template<class T>
 void TList<T>::PushBack(const T& value)
 {
-  TNode* node = new TNode{value, nullptr};
+  Node* node = new Node{value, nullptr};
   if (tail)
     tail->next = node;
   else
@@ -147,8 +148,8 @@ void TList<T>::Insert(int index, const T& value)
     PushBack(value);
   else
   {
-    TNode* previous = NodeAt(index - 1);
-    previous->next = new TNode{value, previous->next};
+    Node* previous = NodeAt(index - 1);
+    previous->next = new Node{value, previous->next};
     ++count;
   }
 }
@@ -159,7 +160,7 @@ void TList<T>::PopFront()
   if (!head)
     throw std::out_of_range("List is empty");
 
-  TNode* old = head;
+  Node* old = head;
   head = head->next;
   if (!head)
     tail = nullptr;
@@ -185,13 +186,29 @@ void TList<T>::Erase(int index)
     return;
   }
 
-  TNode* previous = NodeAt(index - 1);
-  TNode* old = previous->next;
+  Node* previous = NodeAt(index - 1);
+  Node* old = previous->next;
   previous->next = old->next;
   if (old == tail)
     tail = previous;
   delete old;
   --count;
+}
+
+template<class T>
+void TList<T>::Merge(TList& other)
+{
+  if (this == &other || other.IsEmpty())
+    return;
+
+  head = MergeSorted(head, other.head);
+  // Если старый хвост получил продолжение, последним стал хвост other.
+  if (!tail || tail->next)
+    tail = other.tail;
+  count += other.count;
+
+  other.head = other.tail = nullptr;
+  other.count = 0;
 }
 
 template<class T>
