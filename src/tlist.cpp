@@ -7,6 +7,37 @@
 #include <utility>
 
 template<class T>
+typename TList<T>::Iterator& TList<T>::Iterator::operator++()
+{
+  node = node->next;
+  return *this;
+}
+
+template<class T>
+typename TList<T>::Iterator TList<T>::Iterator::operator++(int)
+{
+  Iterator old = *this;
+  ++(*this);
+  return old;
+}
+
+template<class T>
+typename TList<T>::Iterator& TList<T>::Iterator::operator--()
+{
+  // Позиция end() находится сразу за хвостом списка.
+  node = node ? node->prev : owner->tail;
+  return *this;
+}
+
+template<class T>
+typename TList<T>::Iterator TList<T>::Iterator::operator--(int)
+{
+  Iterator old = *this;
+  --(*this);
+  return old;
+}
+
+template<class T>
 TList<T>::TList(const TList& other) : TList()
 {
   for (const Node* node = other.head; node; node = node->next)
@@ -123,7 +154,7 @@ int TList<T>::Find(const T& value) const
 }
 
 template<class T>
-void TList<T>::InsertBetween(Node* left, Node* right, const T& value)
+typename TList<T>::Node* TList<T>::InsertBetween(Node* left, Node* right, const T& value)
 {
   Node* node = new Node{value, right, left};
   if (left)
@@ -136,6 +167,7 @@ void TList<T>::InsertBetween(Node* left, Node* right, const T& value)
   else
     tail = node;
   ++count;
+  return node;
 }
 
 template<class T>
@@ -161,6 +193,19 @@ void TList<T>::Insert(int index, const T& value)
 
   Node* right = NodeAt(index);
   InsertBetween(right->prev, right, value);
+}
+
+template<class T>
+typename TList<T>::Iterator TList<T>::Insert(Iterator previous, const T& value)
+{
+  if (previous.owner != this)
+    throw std::invalid_argument("Iterator belongs to another list");
+  if (!previous.node)
+    throw std::out_of_range("Cannot insert after end()");
+
+  // Оба соседа уже известны, обход списка не нужен.
+  Node* left = previous.node;
+  return Iterator(this, InsertBetween(left, left->next, value));
 }
 
 template<class T>

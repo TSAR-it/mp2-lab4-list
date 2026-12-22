@@ -2,6 +2,8 @@
 #define TLIST_H
 
 #include "tnode.h"
+#include <iterator>
+#include <memory>
 #include <ostream>
 
 template<class T = int>
@@ -15,15 +17,49 @@ private:
   int count = 0;
 
   Node* NodeAt(int index) const;
-  void InsertBetween(Node* left, Node* right, const T& value);
+  Node* InsertBetween(Node* left, Node* right, const T& value);
   void RemoveNode(Node* node);
   void Swap(TList& other) noexcept;
 
 public:
+  class Iterator
+  {
+    friend class TList;
+    TList* owner = nullptr;
+    Node* node = nullptr;
+
+    Iterator(TList* list, Node* current) : owner(list), node(current) {}
+
+  public:
+    using iterator_category = std::bidirectional_iterator_tag;
+    using value_type = T;
+    using difference_type = std::ptrdiff_t;
+    using pointer = T*;
+    using reference = T&;
+
+    Iterator() = default;
+    T& operator*() const { return node->value; }
+    T* operator->() const { return std::addressof(node->value); }
+    Iterator& operator++();
+    Iterator operator++(int);
+    Iterator& operator--();
+    Iterator operator--(int);
+    bool operator==(const Iterator& other) const
+    {
+      return owner == other.owner && node == other.node;
+    }
+    bool operator!=(const Iterator& other) const { return !(*this == other); }
+  };
+
+  using iterator = Iterator;
+
   TList() = default;
   TList(const TList& other);
   TList& operator=(const TList& other);
   ~TList();
+
+  Iterator begin() { return Iterator(this, head); }
+  Iterator end() { return Iterator(this, nullptr); }
 
   bool IsEmpty() const;
   int GetSize() const;
@@ -35,7 +71,9 @@ public:
 
   void PushFront(const T& value);
   void PushBack(const T& value);
+  // По индексу вставляем на позицию index, по итератору — после previous.
   void Insert(int index, const T& value);
+  Iterator Insert(Iterator previous, const T& value);
   void PopFront();
   void PopBack();
   void Erase(int index);

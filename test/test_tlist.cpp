@@ -255,3 +255,79 @@ TEST(TList, copied_list_has_independent_backward_links)
     copy.PopBack();
   }
 }
+
+TEST(TList, insert_after_middle_preserves_both_links)
+{
+  TList<int> list;
+  list.PushBack(1);
+  list.PushBack(2);
+  list.PushBack(4);
+  auto previous = list.begin();
+  ++previous;
+  auto next = std::next(previous);
+
+  auto inserted = list.Insert(previous, 3);
+
+  EXPECT_EQ(3, *inserted);
+  EXPECT_EQ(previous, std::prev(inserted));
+  EXPECT_EQ(next, std::next(inserted));
+  EXPECT_EQ(inserted, std::next(previous));
+  EXPECT_EQ(inserted, std::prev(next));
+}
+
+TEST(TList, successive_insertions_after_tail_return_new_tail)
+{
+  TList<int> list;
+  list.PushBack(1);
+  auto it = list.begin();
+  for (int i = 2; i <= 1000; ++i)
+    it = list.Insert(it, i);
+
+  EXPECT_EQ(1000, list.GetSize());
+  EXPECT_EQ(1000, list.Back());
+  EXPECT_EQ(it, std::prev(list.end()));
+  EXPECT_EQ(list.end(), std::next(it));
+}
+
+TEST(TList, index_and_iterator_overloads_agree)
+{
+  TList<std::string> list;
+  list.Insert(0, "a");
+  list.Insert(1, "d");
+  auto it = list.Insert(list.begin(), "b");
+  list.Insert(2, "c");
+
+  EXPECT_EQ(1u, it->size());
+  std::string result;
+  for (const auto& value : list)
+    result += value;
+  EXPECT_EQ("abcd", result);
+}
+
+TEST(TList, rejects_insertion_after_end)
+{
+  TList<int> list;
+  EXPECT_THROW(list.Insert(list.end(), 1), std::out_of_range);
+}
+
+TEST(TList, rejects_insertion_with_foreign_iterator)
+{
+  TList<int> list, other;
+  other.PushBack(1);
+  EXPECT_THROW(list.Insert(other.begin(), 2), std::invalid_argument);
+}
+
+TEST(TList, iterator_in_receiving_list_uses_new_neighbour_after_merge)
+{
+  TList<int> list, other;
+  list.PushBack(1);
+  list.PushBack(4);
+  other.PushBack(3);
+  auto previous = list.begin();
+  list.Merge(other);
+  list.Insert(previous, 2);
+
+  auto it = list.end();
+  for (int expected = 4; expected > 0; --expected)
+    EXPECT_EQ(expected, *--it);
+}
